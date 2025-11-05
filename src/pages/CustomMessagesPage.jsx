@@ -6,7 +6,7 @@ import toast from "react-hot-toast";
 
 export default function CustomMessagesPage() {
   const navigate = useNavigate();
-  const sessionToken = localStorage.getItem("authToken");
+  const sessionToken = localStorage.getItem("sessionToken");
   const [messages, setMessages] = useState(["", "", ""]);
   const [isLoading, setIsLoading] = useState(false);
 

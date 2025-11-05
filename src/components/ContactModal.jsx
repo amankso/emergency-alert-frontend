@@ -6,7 +6,8 @@ import toast from "react-hot-toast";
 export default function ContactModal({ onClose, onUpdate }) {
   const [contacts, setContacts] = useState([]);
   const [form, setForm] = useState({ name: "", mobileNumber: "", relation: "" });
-  const sessionToken = localStorage.getItem("authToken");
+  const sessionToken = localStorage.getItem("sessionToken");
+
 
   useEffect(() => {
     fetchContacts();

@@ -7,4 +7,13 @@ const axiosInstance = axios.create({
   },
 });
 
+// Helper function to set session token dynamically
+export const setSessionToken = (token) => {
+  if (token) {
+    axiosInstance.defaults.headers.common['sessionToken'] = token;
+  } else {
+    delete axiosInstance.defaults.headers.common['sessionToken'];
+  }
+};
+
 export default axiosInstance;

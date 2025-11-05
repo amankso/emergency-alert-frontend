@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import axiosInstance from "../api/axiosInstance";
+import { toast, Toaster } from "react-hot-toast";
 
 export default function SignupPage() {
   const [username, setUsername] = useState("");
@@ -10,9 +11,10 @@ export default function SignupPage() {
   const [loading, setLoading] = useState(false);
   const navigate = useNavigate();
 
+  // ✅ Handle OTP generation
   const handleGenerateOtp = async () => {
-    if (!username || !mobileNumber) {
-      alert("Enter username and mobile number");
+    if (!username.trim() || !mobileNumber.trim()) {
+      toast.error("Please enter both username and mobile number");
       return;
     }
 
@@ -20,17 +22,18 @@ export default function SignupPage() {
       setLoading(true);
       await axiosInstance.post("/auth/register", { username, mobileNumber });
       setOtpSent(true);
-      alert("OTP sent to your number");
+      toast.success("OTP sent successfully!");
     } catch (error) {
-      alert(error.response?.data?.message || "Error sending OTP");
+      toast.error(error.response?.data?.message || "Error sending OTP");
     } finally {
       setLoading(false);
     }
   };
 
+  // ✅ Handle OTP verification
   const handleVerifyOtp = async () => {
-    if (!otp) {
-      alert("Enter OTP");
+    if (!otp.trim()) {
+      toast.error("Please enter OTP");
       return;
     }
 
@@ -42,17 +45,16 @@ export default function SignupPage() {
         otp,
       });
 
-      // ✅ Save all user details
       const { token, userId, username: name, mobileNumber: number } = res.data;
       localStorage.setItem("token", token);
       localStorage.setItem("userId", userId);
       localStorage.setItem("username", name);
       localStorage.setItem("mobileNumber", number);
 
-      alert("Signup successful!");
-      navigate("/dashboard"); // redirect to dashboard directly
+      toast.success("Signup successful!");
+      setTimeout(() => navigate("/dashboard"), 800);
     } catch (error) {
-      alert(error.response?.data?.message || "Invalid OTP");
+      toast.error(error.response?.data?.message || "Invalid OTP");
     } finally {
       setLoading(false);
     }
@@ -60,6 +62,8 @@ export default function SignupPage() {
 
   return (
     <div className="min-h-screen flex flex-col items-center justify-center bg-gradient-to-br from-gray-900 to-gray-700 text-white p-6">
+      <Toaster position="top-right" reverseOrder={false} />
+
       <div className="w-full max-w-md bg-gray-800 rounded-2xl shadow-lg p-8">
         <div className="text-center mb-6">
           <div className="text-3xl font-bold mb-2">🚨 Emergency Alert</div>

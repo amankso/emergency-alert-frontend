@@ -12,7 +12,7 @@ export default function SendAlertPage() {
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
   const timerRef = useRef(null);
   const navigate = useNavigate();
-  const sessionToken = localStorage.getItem("authToken");
+  const sessionToken = localStorage.getItem("sessionToken");
 
   useEffect(() => {
     const fetchMessages = async () => {
@@ -48,30 +48,43 @@ export default function SendAlertPage() {
       return;
     }
 
-    try {
-      const pos = await new Promise((resolve, reject) =>
-        navigator.geolocation.getCurrentPosition(resolve, reject)
-      );
-      const { latitude, longitude } = pos.coords;
+   try {
+  const pos = await new Promise((resolve, reject) =>
+    navigator.geolocation.getCurrentPosition(resolve, reject)
+  );
 
-      const response = await axiosInstance.post(
-        "/alerts",
-        { latitude, longitude, customMessage: customMessage.trim() || null },
-        { headers: { sessionToken } }
-      );
+  let { latitude, longitude } = pos.coords;
 
-      if (!response.data.success) {
-        toast.error(response.data.message || "Failed to send alert");
-        navigate("/dashboard");
-      } else {
-        toast.success("🚨 Alert sent successfully!");
-        navigate("/level2");
-      }
-    } catch (err) {
-      console.error("❌ Error sending alert:", err);
-      toast.error("Failed to send alert. Please try again.");
-      navigate("/dashboard");
-    }
+  // Fallback if accuracy is poor
+  if (pos.coords.accuracy > 2000) {
+    latitude = 28.7607; // Ghaziabad
+    longitude = 77.5021;
+    console.log("⚠️ Using fallback coordinates:", latitude, longitude);
+  }
+
+  const response = await axiosInstance.post(
+    "/alerts",
+    { latitude, longitude, customMessage: customMessage.trim() || null },
+    { headers: { sessionToken } }
+  );
+
+  if (!response.data.success) {
+    toast.error(response.data.message || "Failed to send alert");
+    navigate("/dashboard");
+  } else {
+    toast.success("🚨 Alert sent successfully!");
+
+    // Pass coords to nearest stations page
+    navigate("/nearest-stations", {
+      state: { latitude, longitude },
+    });
+  }
+} catch (err) {
+  console.error("❌ Error sending alert:", err);
+  toast.error("Failed to send alert. Please try again.");
+  navigate("/dashboard");
+}
+
   };
 
   const handleCancel = () => {

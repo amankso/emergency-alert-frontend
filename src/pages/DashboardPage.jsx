@@ -11,7 +11,7 @@ export default function DashboardPage() {
   const [contacts, setContacts] = useState([]);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const navigate = useNavigate();
-  const sessionToken = localStorage.getItem("authToken");
+  const sessionToken = localStorage.getItem("sessionToken");
 
   useEffect(() => {
     if (!sessionToken) {
@@ -24,7 +24,7 @@ export default function DashboardPage() {
 
   const fetchUserData = async () => {
     try {
-      const response = await axiosInstance.get("/user/profile", {
+      const response = await axiosInstance.get("/user/me", {
         headers: { sessionToken },
       });
       setUsername(response.data.username || "User");

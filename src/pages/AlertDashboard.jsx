@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import axiosInstance from "../api/axiosInstance";
+import { useNavigate } from "react-router-dom";
 import {
   Loader2,
   MapPin,
@@ -8,24 +9,24 @@ import {
   Phone,
   AlertTriangle,
   User2,
+  Home,
 } from "lucide-react";
 
 export default function AlertDashboard() {
   const [alerts, setAlerts] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const sessionToken = localStorage.getItem("sessionToken");
+  const navigate = useNavigate();
 
-  const sessionToken = localStorage.getItem("authToken");
-  console.log("sessionToken sending:", sessionToken);
-
-  // 🟢 Fetch alerts only
+  // 🟢 Fetch alerts
   useEffect(() => {
     const fetchAlerts = async () => {
       try {
         const res = await axiosInstance.get("/alerts", {
           headers: { sessionToken },
         });
-        setAlerts(res.data.reverse());
+        setAlerts(res.data);
         console.log("📦 Alerts from backend:", res.data);
       } catch (err) {
         console.error("❌ Error fetching alerts:", err);
@@ -34,7 +35,6 @@ export default function AlertDashboard() {
         setLoading(false);
       }
     };
-
     if (sessionToken) fetchAlerts();
   }, [sessionToken]);
 
@@ -64,19 +64,35 @@ export default function AlertDashboard() {
       </div>
     );
 
+  // ✅ MAIN CONTENT
   return (
     <div className="min-h-screen bg-gradient-to-br from-gray-900 to-gray-950 p-6 text-gray-100">
-      <h1 className="text-3xl font-bold mb-8 text-center text-blue-400">
-        🚨 Alert History
-      </h1>
+      {/* 🔴 Header Section with Home Button */}
+      <div className="flex items-center justify-between mb-8">
+        {/* 🏠 Home Button */}
+        <button
+          onClick={() => navigate("/dashboard")}
+          className="flex items-center gap-2 text-red-400 hover:text-red-500 transition-all duration-200 hover:scale-105"
+        >
+          <Home size={22} strokeWidth={2.2} />
+          <span className="font-semibold text-sm">Home</span>
+        </button>
 
+        {/* 🚨 Header Title */}
+        <h1 className="text-3xl font-bold text-red-400 text-center flex-1">
+          🚨 Alert History
+        </h1>
+
+        {/* Spacer to keep title centered */}
+        <div className="w-16"></div>
+      </div>
+
+      {/* 🧱 Alerts Grid */}
       <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
         {alerts.map((alert) => {
           let sentContacts = [];
           try {
-            sentContacts = alert.sentToJson
-              ? JSON.parse(alert.sentToJson)
-              : [];
+            sentContacts = alert.sentToJson ? JSON.parse(alert.sentToJson) : [];
           } catch (e) {
             console.error("⚠️ Failed to parse sentContactsJson:", e);
           }
@@ -84,7 +100,7 @@ export default function AlertDashboard() {
           return (
             <div
               key={alert.id}
-              className="bg-gray-800/80 border border-gray-700 p-5 rounded-2xl shadow-lg hover:shadow-blue-700/30 hover:scale-[1.02] transition-all duration-300"
+              className="bg-gray-800/80 border border-gray-700 p-5 rounded-2xl shadow-lg hover:shadow-red-700/30 hover:scale-[1.02] transition-all duration-300"
             >
               {/* Header */}
               <div className="flex justify-between items-center mb-3">
